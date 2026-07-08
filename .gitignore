@@ -1,0 +1,10 @@
+
+venv/
+__pycache__/
+*.pyc
+
+dataset_botellas/
+dataset_carton/
+
+entrenar_botellas.py
+entrenar_carton.py
