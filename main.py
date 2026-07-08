@@ -1,7 +1,7 @@
 import gc
 import torch
 from fastapi import FastAPI, UploadFile, File, HTTPException, status
-import requests
+import httpx
 from ultralytics import YOLO
 import cv2
 import numpy as np
@@ -120,14 +120,15 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
     }
     
    
-    url_api_java = "http://localhost:8080/api/registroia/guardar-resultado"
+    url_api_java = "https://expedited-requisite-mastiff.ngrok-free.dev/api/registroia/guardar-resultado"
     respuesta_java = None
     try:
-        peticion = requests.post(url_api_java, json=datos_para_java, timeout=1)
-        respuesta_java = {
-            "status_code_java": peticion.status_code,
-            "msg": "Resultado enviado a Spring Boot con éxito."
-        }
+        async with httpx.AsyncClient(timeout=1.0) as client:
+            peticion = await client.post(url_api_java, json=datos_para_java)
+            respuesta_java = {
+                "status_code_java": peticion.status_code,
+                "msg": "Resultado enviado a Spring Boot con éxito."
+            }
     except Exception:
         respuesta_java = {
             "status_code_java": 500,

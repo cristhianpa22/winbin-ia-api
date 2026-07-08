@@ -2,6 +2,6 @@ fastapi
 uvicorn
 ultralytics
 opencv-python-headless
-requests
+httpx
 numpy
 python-multipart
