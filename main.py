@@ -1,3 +1,5 @@
+import gc
+import torch
 from fastapi import FastAPI, UploadFile, File, HTTPException, status
 import requests
 from ultralytics import YOLO
@@ -35,7 +37,7 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
     confianza_final = 0.0
     area_objeto_final = 0.0
 
-    resultados_botellas = modelo_botellas(imagen)
+    resultados_botellas = modelo_botellas(imagen, verbose=False)
     for res in resultados_botellas:
         for box in res.boxes:
             nombre_clase = res.names[int(box.cls[0])]
@@ -49,7 +51,7 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
             break
 
     if not material_detectado:
-        resultados_carton = modelo_carton(imagen)
+        resultados_carton = modelo_carton(imagen, verbose=False)
         for res in resultados_carton:
             for box in res.boxes:
                 nombre_clase = res.names[int(box.cls[0])]
@@ -61,6 +63,9 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
                     break
             if material_detectado:
                 break
+
+    del imagen
+    gc.collect()
 
     if not material_detectado:
         raise HTTPException(
@@ -109,7 +114,7 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
         "material": {
             "id_material": id_material
         },
-        "idCategoria": {  # 👈 AGREGADO: Ajusta el nombre de la clave según tu DTO o Entidad en Java
+        "idCategoria": {  
             "id_categoria": id_categoria
         }
     }
@@ -118,15 +123,15 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
     url_api_java = "http://localhost:8080/api/registroia/guardar-resultado"
     respuesta_java = None
     try:
-        peticion = requests.post(url_api_java, json=datos_para_java, timeout=5)
+        peticion = requests.post(url_api_java, json=datos_para_java, timeout=1)
         respuesta_java = {
             "status_code_java": peticion.status_code,
             "msg": "Resultado enviado a Spring Boot con éxito."
         }
-    except requests.exceptions.RequestException as e:
+    except Exception:
         respuesta_java = {
             "status_code_java": 500,
-            "error": f"No se pudo conectar con Java de forma local: {str(e)}"
+            "info": "Java backend no alcanzable",
         }
 
     return {
@@ -134,6 +139,6 @@ async def analizar_imagen(id_session: int, file: UploadFile = File(...)):
         "objeto_detectado": "Botella de Plástico" if id_material == 2 else "Cartón",
         "acertacion_confianza": round(confianza_final * 100, 2),
         "tamano_calculado": tamano_texto,
-        "id_categoria_puntaje": id_categoria,  # 👈 ENVIARÁ DEL 1 AL 6 AUTOMÁTICAMENTE
+        "id_categoria_puntaje": id_categoria,  
         "envio_backend": respuesta_java
     }
