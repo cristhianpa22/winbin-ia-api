@@ -5,6 +5,10 @@ __pycache__/
 
 dataset_botellas/
 dataset_carton/
-
+dataset_carton2/
+runs/
+yolo11n.pt
+yolov8n.pt
+.env
 entrenar_botellas.py
 entrenar_carton.py

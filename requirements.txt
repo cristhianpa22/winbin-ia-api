@@ -5,3 +5,5 @@ opencv-python-headless
 httpx
 numpy
 python-multipart
+python-dotenv
+cloudinary
