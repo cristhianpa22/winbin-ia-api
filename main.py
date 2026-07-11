@@ -62,13 +62,6 @@ async def analizar_imagen(
     if imagen is None:
         raise HTTPException(status_code=400, detail="No se pudo decodificar la imagen.")
 
-    url_publica = subir_a_cloudinary(contents, file.filename)
-
-    if not url_publica:
-        raise HTTPException(status_code=400, detail="No se pudo subir la imagen a Cloudinary.")
-
-    
-
     alto_img, ancho_img, _ = imagen.shape
     area_total_imagen = alto_img * ancho_img
     detecciones = []
@@ -99,8 +92,13 @@ async def analizar_imagen(
             "msg": "El objeto no coincide con botellas de plástico o cartón con suficiente confianza."
         }
 
-    mejor = max(detecciones, key=lambda x: x['conf'])
 
+    url_publica = subir_a_cloudinary(contents, file.filename)
+
+    if not url_publica:
+        raise HTTPException(status_code=400, detail="No se pudo subir la imagen a Cloudinary.")
+
+    mejor = max(detecciones, key=lambda x: x['conf'])
     porcentaje = (mejor['area'] / area_total_imagen) * 100
     tamano = "pequeño" if porcentaje < 15 else ("mediano" if porcentaje <= 40 else "grande")
 
