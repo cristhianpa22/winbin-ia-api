@@ -6,9 +6,13 @@ __pycache__/
 dataset_botellas/
 dataset_carton/
 dataset_carton2/
+dataset_winbin/
 runs/
 yolo11n.pt
 yolov8n.pt
 .env
 entrenar_botellas.py
 entrenar_carton.py
+entrenar_winbin.py
+
+

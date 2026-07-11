@@ -1,9 +1,10 @@
+torch
+torchvision
 fastapi
 uvicorn
-ultralytics
 opencv-python-headless
+ultralytics
 httpx
-numpy
 python-multipart
 python-dotenv
 cloudinary
